@@ -1,55 +1,62 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>USD -80% to CAD</title>
+<title>USD -80% to CAD and INR</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.card{width:min(92vw,420px);background:#1e293b;border-radius:16px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-h1{font-size:18px;margin:0 0 16px}
-label{display:block;font-size:12px;color:#94a3b8;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:18px}
-#usd{font-size:28px;font-weight:600}
+body{margin:0;padding:10px;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.card{max-width:420px;margin:0 auto;background:#1e293b;border-radius:12px;padding:12px}
+h1{font-size:14px;margin:0 0 6px}
+label{display:block;font-size:10px;color:#94a3b8;margin:6px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:16px}
+#usd{font-size:22px;font-weight:600;padding:8px}
 input:focus{outline:2px solid #38bdf8;border-color:transparent}
-.row{display:flex;gap:12px}.row>div{flex:1}
-.out{margin-top:20px;padding:18px;border-radius:12px;background:#0f172a;text-align:center;cursor:pointer}
-.big{font-size:40px;font-weight:700;color:#4ade80}
-.sub{font-size:13px;color:#94a3b8;margin-top:6px}
-.note{font-size:12px;color:#64748b;margin-top:12px;text-align:center}
+.row{display:flex;gap:8px}.row>div{flex:1;min-width:0}
+.out{margin-top:8px;padding:8px 4px;border-radius:10px;background:#0f172a;text-align:center;cursor:pointer}
+.out span{display:block;font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:24px;font-weight:700;color:#4ade80;white-space:nowrap}
+#inr{color:#fbbf24}
+.sub{font-size:11px;color:#94a3b8;margin-top:6px;text-align:center}
+.note{font-size:10px;color:#64748b;margin-top:6px;text-align:center}
 </style></head><body>
 <div class="card">
-<h1>USD price &rarr; 80% off &rarr; CAD</h1>
+<h1>USD price &rarr; 80% off &rarr; CAD and INR</h1>
 <label for="usd">Price in USD</label>
 <input id="usd" type="text" inputmode="decimal" placeholder="0.00" autofocus autocomplete="off">
 <div class="row">
-<div><label for="off">Discount %</label><input id="off" type="text" inputmode="decimal" value="80"></div>
-<div><label for="rate">1 USD = CAD</label><input id="rate" type="text" inputmode="decimal" value="1.4426"></div>
+<div class="out" id="cadbox"><span>Canadian dollar</span><div class="big" id="cad">C$0.00</div></div>
+<div class="out" id="inrbox"><span>Indian rupee</span><div class="big" id="inr">&#8377;0.00</div></div>
 </div>
-<div class="out" id="outbox" title="Click to copy">
-<div class="big" id="cad">C$0.00</div>
 <div class="sub" id="detail">Type a price above</div>
+<div class="row">
+<div><label for="off">Discount %</label><input id="off" type="text" inputmode="decimal" value="80"></div>
+<div><label for="rc">USD to CAD</label><input id="rc" type="text" inputmode="decimal" value="1.4426"></div>
+<div><label for="ri">USD to INR</label><input id="ri" type="text" inputmode="decimal" value="93.675"></div>
 </div>
-<div class="note" id="status">Rate: saved default (Dec 30, 2026). Checking for live rate&hellip;</div>
+<div class="note" id="status">Rates: saved defaults (Dec 30, 2026). Checking for live rates&hellip;</div>
 </div>
 <script>
-const $=id=>document.getElementById(id);
-const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''));
-const fmt=n=>n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
-let last='';
+var $=function(id){return document.getElementById(id)};
+var num=function(s){return parseFloat(String(s).replace(/[^0-9.]/g,''))};
+var fmt=function(n,l){return n.toLocaleString(l,{minimumFractionDigits:2,maximumFractionDigits:2})};
+var RS=String.fromCharCode(8377),lastC='',lastI='';
 function calc(){
-  const u=num($('usd').value),o=num($('off').value),r=num($('rate').value);
-  if(!(u>=0)||!(o>=0)||!(r>0)){$('cad').textContent='C$0.00';$('detail').textContent='Type a price above';last='';return;}
-  const dUsd=u*(1-o/100),cad=dUsd*r;
-  last=cad.toFixed(2);
-  $('cad').textContent='C$'+fmt(cad);
-  $('detail').textContent='US$'+fmt(u)+' \u2212 '+o+'% = US$'+fmt(dUsd)+' \u00d7 '+r+' (you save US$'+fmt(u-dUsd)+')';
+  var u=num($('usd').value),o=num($('off').value),rc=num($('rc').value),ri=num($('ri').value);
+  if(!(u>=0)||!(o>=0)||!(rc>0)||!(ri>0)){$('cad').textContent='C$0.00';$('inr').textContent=RS+'0.00';$('detail').textContent='Type a price above';lastC='';lastI='';return;}
+  var d=u*(1-o/100),c=d*rc,i=d*ri;
+  lastC=c.toFixed(2);lastI=i.toFixed(2);
+  $('cad').textContent='C$'+fmt(c,'en-CA');
+  $('inr').textContent=RS+fmt(i,'en-IN');
+  $('detail').textContent='US$'+fmt(u,'en-CA')+' less '+o+'% = US$'+fmt(d,'en-CA');
 }
-['usd','off','rate'].forEach(id=>$(id).addEventListener('input',calc));
-$('rate').addEventListener('input',()=>{$('status').textContent='Rate: entered manually';});
-$('outbox').addEventListener('click',()=>{if(last&&navigator.clipboard){navigator.clipboard.writeText(last);const s=$('detail'),t=s.textContent;s.textContent='Copied '+last;setTimeout(()=>{s.textContent=t},900);}});
-fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(d=>{
-  const c=d&&d.rates&&d.rates.CAD;
-  if(c>0){$('rate').value=c.toFixed(4);$('status').textContent='Rate: live, updated '+new Date(d.time_last_update_unix*1000).toLocaleDateString();calc();}
+['usd','off','rc','ri'].forEach(function(id){$(id).addEventListener('input',calc)});
+['rc','ri'].forEach(function(id){$(id).addEventListener('input',function(){$('status').textContent='Rates: entered manually'})});
+function copy(v){if(v&&navigator.clipboard){navigator.clipboard.writeText(v);var s=$('detail'),t=s.textContent;s.textContent='Copied '+v;setTimeout(function(){s.textContent=t},900);}}
+$('cadbox').addEventListener('click',function(){copy(lastC)});
+$('inrbox').addEventListener('click',function(){copy(lastI)});
+fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json()}).then(function(d){
+  var c=d&&d.rates&&d.rates.CAD,i=d&&d.rates&&d.rates.INR;
+  if(c>0&&i>0){$('rc').value=c.toFixed(4);$('ri').value=i.toFixed(3);$('status').textContent='Rates: live, updated '+new Date(d.time_last_update_unix*1000).toLocaleDateString();calc();}
   else throw 0;
-}).catch(()=>{$('status').textContent='Rate: saved default from Dec 30, 2026 (offline). Edit it if needed.';});
+}).catch(function(){$('status').textContent='Rates: saved defaults from Dec 30, 2026 (offline). Edit if needed.';});
 </script></body></html>
